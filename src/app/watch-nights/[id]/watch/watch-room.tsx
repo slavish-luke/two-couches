@@ -60,6 +60,7 @@ import { finishEpisode } from "./actions";
 import { RoomChat, type ChatMessage } from "./room-chat";
 import { RoomNext } from "./room-next";
 import { RoomOverlay, type Burst } from "./room-overlay";
+import { RoomSoundControls, useRoomSound } from "./room-sound";
 import { SubtitleFinder } from "./subtitle-finder";
 
 type Person = { id: string; name: string };
@@ -145,6 +146,8 @@ export function WatchRoom({
   const partnerId = partner?.id ?? null;
   const partnerName = partner?.name ?? getMessages(language).common.yourPartner;
   const video = useRef<HTMLVideoElement>(null);
+  /** This device's boost and night mode: never sent to the partner. */
+  const sound = useRoomSound(video, log);
   const stage = useRef<HTMLDivElement>(null);
   const channel = useRef<RealtimeChannel | null>(null);
   const [file, setFile] = useState<{ url: string; name: string; size: number } | null>(null);
@@ -1043,6 +1046,7 @@ export function WatchRoom({
     const found = problemOnLoad(v);
     log.add("loaded", { secs: r(v.duration), w: v.videoWidth, h: v.videoHeight, problem: found ?? null });
     if (found) setProblem((p) => p ?? found);
+    sound.attach();
     // Ask where your partner is, now that there's something to follow with.
     send("hello", { by: me.id });
     evaluate();
@@ -1295,7 +1299,10 @@ export function WatchRoom({
                   setProblem("unplayable");
                 }}
                 onTimeUpdate={onTimeUpdate}
-                onPlay={() => onLocal("play")}
+                onPlay={() => {
+                  sound.attach();
+                  onLocal("play");
+                }}
                 onPause={(e) => {
                   onLocal("pause");
                   // Stopped at the end (ours, or the partner's file ending first): offer the next episode.
@@ -1435,6 +1442,7 @@ export function WatchRoom({
                 <span className="text-sm text-muted">{text.subtitlesNote}</span>
               )}
             </div>
+            <RoomSoundControls language={language} settings={sound.settings} needsTap={sound.needsTap} onChange={sound.change} />
             {subtitleError && (
               <p role="alert" className="text-sm font-semibold text-danger">
                 {text.subtitlesFailed}

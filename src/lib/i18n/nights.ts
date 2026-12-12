@@ -348,6 +348,14 @@ const en = {
     },
     joinIn: "Press play to join in",
     joinNote: "Your browser wants a tap before it plays with sound.",
+    /** The room's sound controls, for this device only. */
+    sound: {
+      louder: "Louder",
+      night: "Clear voices",
+      reset: "Back to normal",
+      tap: "Tap anywhere in the room to turn the sound up.",
+      note: "Just on this screen. A FaceTime call on this computer turns the film down: turn it up here, or take the call on your phone.",
+    },
     problems: {
       unplayable: "This browser can't play this file. Try Chrome or Edge, convert it to MP4 (HandBrake is free), or use Syncplay.",
       noPicture: "There's sound but no picture: this browser can't show this file's video. Try Chrome or Edge, or convert it to MP4 (HandBrake is free).",
@@ -752,6 +760,13 @@ const tr: typeof en = {
     },
     joinIn: "Katılmak için oynat'a bas",
     joinNote: "Tarayıcın sesli oynatmadan önce bir dokunuş istiyor.",
+    sound: {
+      louder: "Daha yüksek",
+      night: "Net sesler",
+      reset: "Normale dön",
+      tap: "Sesi açmak için odada herhangi bir yere dokun.",
+      note: "Yalnızca bu ekranda. Bu bilgisayardaki bir FaceTime araması filmin sesini kısar: sesi buradan aç ya da aramayı telefondan yap.",
+    },
     problems: {
       unplayable: "Bu tarayıcı bu dosyayı oynatamıyor. Chrome ya da Edge'i dene, dosyayı MP4'e dönüştür (HandBrake ücretsiz) ya da Syncplay kullan.",
       noPicture: "Ses var ama görüntü yok: bu tarayıcı bu dosyanın videosunu gösteremiyor. Chrome ya da Edge'i dene ya da dosyayı MP4'e dönüştür (HandBrake ücretsiz).",
