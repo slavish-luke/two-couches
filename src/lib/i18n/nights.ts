@@ -350,11 +350,11 @@ const en = {
     joinNote: "Your browser wants a tap before it plays with sound.",
     /** The room's sound controls, for this device only. */
     sound: {
-      louder: "Louder",
-      night: "Clear voices",
-      reset: "Back to normal",
+      call: "On a call",
+      off: "A call on this computer (FaceTime, WhatsApp, Teams…) can turn the film down. This lifts it back up, just on this screen.",
+      on: "Voices lifted, loud scenes held in. Still too quiet? Put the call on your earphones and the film on the speakers.",
       tap: "Tap anywhere in the room to turn the sound up.",
-      note: "Just on this screen. A FaceTime call on this computer turns the film down: turn it up here, or take the call on your phone.",
+      lost: "The browser has paused the film's sound. Tap anywhere in the room to bring it back.",
     },
     problems: {
       unplayable: "This browser can't play this file. Try Chrome or Edge, convert it to MP4 (HandBrake is free), or use Syncplay.",
@@ -761,11 +761,11 @@ const tr: typeof en = {
     joinIn: "Katılmak için oynat'a bas",
     joinNote: "Tarayıcın sesli oynatmadan önce bir dokunuş istiyor.",
     sound: {
-      louder: "Daha yüksek",
-      night: "Net sesler",
-      reset: "Normale dön",
+      call: "Aramadayım",
+      off: "Bu bilgisayardaki bir arama (FaceTime, WhatsApp, Teams…) filmin sesini kısabilir. Bu, sesi geri yükseltir; yalnızca bu ekranda.",
+      on: "Sesler yükseltildi, gürültülü sahneler dizginlendi. Hâlâ kısık mı? Aramayı kulaklığa, filmi hoparlöre ver.",
       tap: "Sesi açmak için odada herhangi bir yere dokun.",
-      note: "Yalnızca bu ekranda. Bu bilgisayardaki bir FaceTime araması filmin sesini kısar: sesi buradan aç ya da aramayı telefondan yap.",
+      lost: "Tarayıcı filmin sesini duraklattı. Geri getirmek için odada herhangi bir yere dokun.",
     },
     problems: {
       unplayable: "Bu tarayıcı bu dosyayı oynatamıyor. Chrome ya da Edge'i dene, dosyayı MP4'e dönüştür (HandBrake ücretsiz) ya da Syncplay kullan.",

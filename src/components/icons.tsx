@@ -233,6 +233,16 @@ export function ChatIcon({ className }: { className?: string }) {
   );
 }
 
+/** A speaker with sound waves: the watch room's "On a call" lift. */
+export function LoudIcon({ className }: { className?: string }) {
+  return (
+    <Glyph className={className} strokeWidth={2.25}>
+      <path d="M4 9.5h3.5L12 5.5v13l-4.5-4H4Z" />
+      <path d="M15.5 9a4 4 0 0 1 0 6M18.5 6.5a7.5 7.5 0 0 1 0 11" />
+    </Glyph>
+  );
+}
+
 /** An arrow down into a tray: save a file. */
 export function DownloadIcon({ className }: { className?: string }) {
   return (

@@ -1442,7 +1442,7 @@ export function WatchRoom({
                 <span className="text-sm text-muted">{text.subtitlesNote}</span>
               )}
             </div>
-            <RoomSoundControls language={language} settings={sound.settings} needsTap={sound.needsTap} onChange={sound.change} />
+            <RoomSoundControls language={language} settings={sound.settings} status={sound.status} onChange={sound.change} />
             {subtitleError && (
               <p role="alert" className="text-sm font-semibold text-danger">
                 {text.subtitlesFailed}

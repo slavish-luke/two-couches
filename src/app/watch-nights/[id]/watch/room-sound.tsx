@@ -1,26 +1,18 @@
 "use client";
 
 import { useCallback, useEffect, useRef, useState, type RefObject } from "react";
+import { LoudIcon, WarningIcon } from "@/components/icons";
 import { getMessages } from "@/lib/i18n";
 import type { Language } from "@/lib/places";
-import {
-  BOOST_MAX,
-  BOOST_MIN,
-  BOOST_STEP,
-  cleanBoost,
-  DEFAULT_SOUND,
-  isPlain,
-  loadSound,
-  RoomSound,
-  saveSound,
-  type SoundSettings,
-} from "@/lib/room-audio";
-import { r, type RoomLog } from "@/lib/room-log";
+import { DEFAULT_SOUND, isPlain, loadSound, RoomSound, saveSound, type SoundSettings } from "@/lib/room-audio";
+import type { RoomLog } from "@/lib/room-log";
 
 /**
- * The room's boost and night mode for this device (see room-audio.ts). `attach()` is for the player's own
+ * The room's "On a call" switch for this device (see room-audio.ts). `attach()` is for the player's own
  * events (loaded, play): it routes a new <video> once the context runs, and does nothing before that.
  */
+export type SoundStatus = "ok" | "tap" | "lost";
+
 export function useRoomSound(video: RefObject<HTMLVideoElement | null>, log: RoomLog) {
   const [sound] = useState(() => new RoomSound());
   // The controls show only once a file is open, never in the server's HTML, so reading storage here is safe.
@@ -69,68 +61,55 @@ export function useRoomSound(video: RefObject<HTMLVideoElement | null>, log: Roo
     };
   }, [sound, wake, log]);
 
-  /** From the controls, so inside a gesture already. */
+  /** From the switch, so inside a gesture already. */
   const change = useCallback(
     (next: SoundSettings) => {
       current.current = next;
       setSettings(next);
       saveSound(next);
       sound.apply(next, video.current);
-      log.add("sound", { boost: r(next.boost, 1), night: next.night });
+      log.add("sound", { call: next.call });
       void wake();
     },
     [sound, video, wake, log],
   );
 
-  // Turned up, but the browser hasn't let the sound through the graph yet (no tap since the page loaded,
-  // or a call took the sound away): say a tap brings it.
-  const needsTap = (!isPlain(settings) && !routed) || (routed && !running);
-  return { settings, change, attach, needsTap };
+  // Switched on but not through the graph yet (no tap since the page loaded): a tap turns it up. Routed
+  // but the context stopped (the browser or a call suspended it): the film is silent until a tap.
+  const status: SoundStatus = routed && !running ? "lost" : !isPlain(settings) && !routed ? "tap" : "ok";
+  return { settings, change, attach, status };
 }
 
 export function RoomSoundControls(props: {
   language: string;
   settings: SoundSettings;
-  needsTap: boolean;
+  status: SoundStatus;
   onChange: (next: SoundSettings) => void;
 }) {
   const text = getMessages(props.language as Language).nights.room.sound;
-  const { settings, onChange } = props;
-  const percent = Math.round(settings.boost * 100);
-  const shown = new Intl.NumberFormat(props.language, { style: "percent" }).format(settings.boost);
+  const on = props.settings.call;
+  const note = props.status === "lost" ? text.lost : props.status === "tap" ? text.tap : on ? text.on : text.off;
   return (
-    <div data-room-sound className="grid gap-2">
-      <div className="flex flex-wrap items-center gap-x-4 gap-y-2">
-        <label className="flex items-center gap-2 font-semibold">
-          <span>{text.louder}</span>
-          <input
-            type="range"
-            min={BOOST_MIN * 100}
-            max={BOOST_MAX * 100}
-            step={BOOST_STEP * 100}
-            value={percent}
-            aria-valuetext={shown}
-            onChange={(e) => onChange({ ...settings, boost: cleanBoost(Number(e.currentTarget.value) / 100) })}
-            className="h-10 w-36 accent-accent"
-          />
-          <output className="w-14 tabular-nums">{shown}</output>
-        </label>
-        <button type="button" className="chip" aria-pressed={settings.night} onClick={() => onChange({ ...settings, night: !settings.night })}>
-          {text.night}
-        </button>
-        {!isPlain(settings) && (
-          <button type="button" onClick={() => onChange(DEFAULT_SOUND)} className="tap-area text-sm font-bold underline underline-offset-4">
-            {text.reset}
-          </button>
-        )}
-      </div>
-      {props.needsTap ? (
-        <p role="status" className="text-sm font-semibold">
-          {text.tap}
-        </p>
-      ) : (
-        <p className="text-sm text-muted">{text.note}</p>
-      )}
+    <div data-room-sound className="flex flex-wrap items-start gap-x-4 gap-y-2">
+      <button
+        type="button"
+        className="chip shrink-0 gap-2"
+        aria-pressed={on}
+        aria-describedby="room-sound-note"
+        onClick={() => props.onChange({ call: !on })}
+      >
+        <LoudIcon className="size-5" />
+        {text.call}
+      </button>
+      {/* One live region that stays put, so a change of message is read out. */}
+      <p
+        id="room-sound-note"
+        role="status"
+        className={`flex min-w-0 flex-1 basis-64 items-start gap-1.5 self-center text-sm ${props.status === "ok" ? "text-muted" : "font-semibold"}`}
+      >
+        {props.status === "lost" && <WarningIcon className="mt-px size-4 shrink-0" />}
+        <span>{note}</span>
+      </p>
     </div>
   );
 }
